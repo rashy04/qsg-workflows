@@ -1,0 +1,47 @@
+formatVersion: 1
+inputs:
+  imageSelection:
+    type: string
+    title: Select OS
+    description: Select the operating system for deployment
+    enum:
+      - qsg-ubuntu24-vm-image
+      - qsg-photon5-vm-image
+  vmSizeSelection:
+    type: string
+    title: VM size
+    description: Choose the CPU and Memory allocation
+    enum:
+      - qsg-vm-small
+      - qsg-vm-medium
+      - qsg-vm-large
+  envSelection:
+    type: string
+    title: VM Environment
+    description: Choose Environment for VM deployment
+    enum:
+      - prod
+      - dev
+resources:
+  Cloud_vSphere_Machine_1:
+    type: Cloud.vSphere.Machine
+    metadata:
+      layoutPosition:
+        - 0
+        - 0
+    properties:
+      image: ${input.imageSelection}
+      flavor: ${input.vmSizeSelection}
+      #Adding tags based on env helps with governance
+      constraints:
+        - tag: env:${input.envSelection}
+      networks:
+        - network: ${resource.Cloud_vSphere_Network_1.id}
+  Cloud_vSphere_Network_1:
+    type: Cloud.vSphere.Network
+    metadata:
+      layoutPosition:
+        - 1
+        - 0
+    properties:
+      networkType: existing
